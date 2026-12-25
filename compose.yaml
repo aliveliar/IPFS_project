@@ -1,0 +1,52 @@
+services:
+  ipfs-node-1:
+    build: .
+    environment:
+      NODE_NAME: ipfs-node-1
+      IPFS_PEER: http://ipfs-node-2:5000
+      DATA_DIR: /data
+    ports:
+      - "127.0.0.1:8001:5000"
+    volumes:
+      - node1-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/docs')"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    restart: unless-stopped
+
+  ipfs-node-2:
+    build: .
+    environment:
+      NODE_NAME: ipfs-node-2
+      IPFS_PEER: http://ipfs-node-1:5000
+      DATA_DIR: /data
+    ports:
+      - "127.0.0.1:8002:5000"
+    volumes:
+      - node2-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/docs')"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    restart: unless-stopped
+
+  uploader:
+    build: .
+    command: ["python", "-m", "uploader.app"]
+    environment:
+      IPFS_NODE: http://ipfs-node-1:5000
+    ports:
+      - "127.0.0.1:8000:5001"
+    depends_on:
+      ipfs-node-1:
+        condition: service_healthy
+      ipfs-node-2:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  node1-data:
+  node2-data:
