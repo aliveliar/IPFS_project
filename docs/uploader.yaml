@@ -1,0 +1,35 @@
+openapi: 3.0.3
+info:
+  title: Uploader API
+  version: 1.0.0
+paths:
+  /generate:
+    post:
+      summary: Создать текстовый файл и загрузить его на IPFS-ноду
+      responses:
+        '201': {description: CID, размер, имя и Base64-содержимое созданного файла}
+        '502': {description: IPFS-нода недоступна}
+  /files:
+    put:
+      summary: Загрузить пользовательский файл
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+      responses:
+        '201': {description: Файл загружен}
+        '400': {description: Файл не передан}
+        '502': {description: Нода недоступна}
+  /files/{cid}:
+    get:
+      summary: Скачать файл по CID
+      parameters:
+        - {name: cid, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Бинарное содержимое файла}
+        '404': {description: Файл не найден}
