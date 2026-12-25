@@ -1,0 +1,46 @@
+openapi: 3.0.3
+info:
+  title: Mini IPFS Node API
+  version: 1.0.0
+paths:
+  /files:
+    put:
+      summary: Загрузить файл и получить CID
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+      responses:
+        '201': {description: Файл сохранён и реплицирован}
+        '400': {description: Некорректный запрос}
+        '503': {description: Репликация не подтверждена}
+  /files/{cid}:
+    get:
+      summary: Скачать файл по CID
+      parameters:
+        - {name: cid, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Бинарное содержимое файла}
+        '400': {description: Некорректный CID}
+        '404': {description: Файл не найден}
+  /manifests/{cid}:
+    get:
+      summary: Получить манифест
+      parameters:
+        - {name: cid, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: JSON со списком CID чанков}
+        '404': {description: Манифест не найден}
+  /blocks/{cid}:
+    get:
+      summary: Получить чанк
+      parameters:
+        - {name: cid, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Бинарные данные чанка}
+        '404': {description: Чанк не найден}
